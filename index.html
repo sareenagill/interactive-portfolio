@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sareena Gill - Portfolio Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f7f9f7;
+            background-image: 
+                radial-gradient(circle at 25% 25%, #e8f5e8 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, #d4e9d4 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            background: #ffffff;
+            border: 1px solid #c6d7c6;
+            border-radius: 16px;
+            box-shadow: 
+                0 4px 6px -1px rgba(115, 147, 115, 0.1),
+                0 2px 4px -1px rgba(115, 147, 115, 0.06),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            width: 100%;
+            max-width: 900px;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8fbc8f 0%, #7ba05b 100%);
+            border-bottom: 1px solid #c6d7c6;
+            padding: 32px 40px;
+            color: #ffffff;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.25em;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.025em;
+        }
+
+        .header p {
+            font-size: 1.125em;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 400;
+        }
+
+        .status-indicator {
+            position: absolute;
+            top: 32px;
+            right: 40px;
+            width: 10px;
+            height: 10px;
+            background: #90ee90;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #90ee90;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                box-shadow: 0 0 0 2px #90ee90, 0 0 0 4px rgba(144, 238, 144, 0.2); 
+            }
+            50% { 
+                box-shadow: 0 0 0 2px #90ee90, 0 0 0 8px rgba(144, 238, 144, 0.3); 
+            }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 32px 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            background: #f9fcf9;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            opacity: 0;
+            transform: translateY(12px);
+            animation: slideIn 0.4s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+            border: 1px solid #c6d7c6;
+        }
+
+        .assistant-avatar {
+            background: #7ba05b;
+            color: white;
+            border-color: #7ba05b;
+        }
+
+        .user-avatar {
+            background: #ffffff;
+            color: #5a7c5a;
+            border-color: #a8c5a8;
+        }
+
+        .message-content {
+            background: #ffffff;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid #c6d7c6;
+            max-width: 65%;
+            line-height: 1.6;
+            color: #2d4a2d;
+            font-size: 15px;
+        }
+
+        .message.user .message-content {
+            background: #f0f8f0;
+            border-color: #a8c5a8;
+            color: #2d4a2d;
+        }
+
+        .suggested-questions {
+            padding: 24px 40px;
+            border-top: 1px solid #c6d7c6;
+            background: #ffffff;
+        }
+
+        .suggested-questions h3 {
+            color: #2d4a2d;
+            margin-bottom: 16px;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .question-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .question-btn {
+            background: #f0f8f0;
+            border: 1px solid #c6d7c6;
+            color: #5a7c5a;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .question-btn:hover {
+            background: #7ba05b;
+            color: white;
+            border-color: #7ba05b;
+            transform: translateY(-1px);
+        }
+
+        .input-area {
+            padding: 24px 40px;
+            border-top: 1px solid #c6d7c6;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: #ffffff;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #c6d7c6;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.2s ease;
+            background: #f9fcf9;
+        }
+
+        .chat-input:focus {
+            border-color: #7ba05b;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(123, 160, 91, 0.1);
+        }
+
+        .send-btn {
+            background: #7ba05b;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .send-btn:hover {
+            background: #6b8e4b;
+            transform: translateY(-1px);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 0 40px;
+            margin-bottom: 24px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+            padding: 16px 20px;
+            background: #ffffff;
+            border: 1px solid #c6d7c6;
+            border-radius: 12px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #8fbc8f;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #5a7c5a;
+            margin: 48px 0;
+        }
+
+        .welcome-message h2 {
+            color: #2d4a2d;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 1.5em;
+        }
+
+        .welcome-message p {
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .chat-container {
+                height: 90vh;
+                border-radius: 12px;
+            }
+
+            .header {
+                padding: 24px 24px;
+            }
+
+            .header h1 {
+                font-size: 1.875em;
+            }
+
+            .status-indicator {
+                top: 24px;
+                right: 24px;
+            }
+
+            .chat-messages {
+                padding: 24px;
+                gap: 20px;
+            }
+
+            .message-content {
+                max-width: 80%;
+                padding: 14px 16px;
+                font-size: 14px;
+            }
+
+            .input-area {
+                padding: 16px 24px;
+            }
+
+            .suggested-questions {
+                padding: 20px 24px;
+            }
+
+            .question-buttons {
+                flex-direction: column;
+            }
+
+            .question-btn {
+                text-align: left;
+                padding: 14px 16px;
+            }
+
+            .typing-indicator {
+                padding: 0 24px;
+                margin-bottom: 20px;
+            }
+
+            .welcome-message {
+                margin: 32px 0;
+            }
+
+            .welcome-message h2 {
+                font-size: 1.25em;
+            }
+
+            .welcome-message p {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="header">
+            <div class="status-indicator"></div>
+            <h1>Sareena Gill</h1>
+            <p>Portfolio Assistant • Ask me anything!</p>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                <h2>👋 Hi there!</h2>
+                <p>I'm Sareena's AI assistant. Ask me about her experience, skills, or what makes her a great fit for your team!</p>
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="avatar assistant-avatar">SG</div>
+            <div class="message-content">
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="suggested-questions">
+            <h3>💡 Try asking:</h3>
+            <div class="question-buttons">
+                <button class="question-btn" onclick="askQuestion('What roles is Sareena interested in?')">What roles is Sareena interested in?</button>
+                <button class="question-btn" onclick="askQuestion('Tell me about her key projects')">Tell me about her key projects</button>
+                <button class="question-btn" onclick="askQuestion('What are her technical skills?')">What are her technical skills?</button>
+                <button class="question-btn" onclick="askQuestion('Why should we hire her?')">Why should we hire her?</button>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" class="chat-input" id="chatInput" placeholder="Ask me anything about Sareena..." />
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const responses = {
+            // Target roles and interests
+            'roles': `I'm passionate about Product Management, Business Analysis, and Technical Writing roles! My experience at Intuit, CGI, and Microsoft has shown me how much I love bridging the gap between technical teams and business objectives. I'm particularly drawn to roles where I can:
+
+• Lead cross-functional initiatives and drive product strategy
+• Analyze user behavior and translate insights into actionable solutions  
+• Create clear documentation and communication that empowers teams
+• Work with emerging technologies like cloud platforms and AI
+
+I'm especially interested in companies that value innovation, data-driven decision making, and collaborative cultures!`,
+
+            'projects': `Here are some key projects I'm proud of:
+
+🚀 **Qodo Email Nurture Campaign at Intuit** - Led end-to-end strategy targeting 75% adoption increase and 50% drop-off reduction. I owned everything from user behavior analysis to A/B testing and optimization.
+
+📊 **SharePoint Redesign at CGI** - Identified inefficiencies in a system managing 1,000+ documents and led a complete redesign to improve UX, tighten security, and streamline collaboration for cross-functional teams.
+
+☁️ **Azure Migration Solution at Microsoft** - Partnered with interns in a hackathon to architect a cloud migration solution for IT professionals, earning my AZ-900 certification in the process.
+
+🎯 **GMSA Conference Revival** - Relaunched a flagship case competition after 6 years, achieving 89.7% average attendance and securing sponsors like Ivey Publishing and L'Occitane.
+
+Each project taught me something new about leadership, problem-solving, and creating real impact!`,
+
+            'skills': `I bring a unique mix of technical and business skills:
+
+**Technical Skills:**
+• Microsoft Azure (AZ-900 certified)
+• HTML, CSS, JavaScript
+• MS Office Suite (especially Excel for data analysis)
+• Adobe Creative Suite, Figma, Canva
+• Google Suite, Coda, Notion
+
+**Core Competencies:**
+• Business & Data Analysis
+• Technical Writing & Documentation  
+• Product Strategy & A/B Testing
+• Cross-functional Team Leadership
+• User Research & UX Analysis
+• Project Management & Stakeholder Communication
+
+**What sets me apart:** I excel at translating complex technical concepts into clear, actionable insights for diverse audiences - whether that's writing API documentation for developers or presenting business cases to executives!`,
+
+            'hire': `Here's why I'd be a great addition to your team:
+
+🎯 **Results-Driven:** At Intuit, I led campaigns targeting specific metrics (75% adoption increase, 50% drop-off reduction) and delivered measurable impact through data-driven optimization.
+
+🔄 **Cross-Functional Leadership:** I've successfully collaborated with product, engineering, marketing, and executive teams across multiple organizations, always finding ways to align different perspectives toward common goals.
+
+🚀 **Innovation Mindset:** From architecting Azure solutions to redesigning legacy systems, I love tackling complex challenges and finding creative solutions that drive real business value.
+
+💡 **Communication Excellence:** My technical writing background means I can break down complex ideas for any audience - a skill that's invaluable in product management and business analysis roles.
+
+📈 **Proven Growth:** My progression from intern roles to leading major initiatives shows I'm someone who takes ownership, learns quickly, and delivers results that matter.
+
+Plus, I'm pursuing a Master's in Digital Experience Innovation at UWaterloo, so I'm always staying ahead of industry trends!`,
+
+            'experience': `My experience spans three amazing companies:
+
+**Intuit (Technical Writer, Developer Relations)** - Led beta campaigns, conducted user research, and created API documentation. This role taught me how to think like both a developer and a business strategist.
+
+**CGI (Business Analyst)** - Identified process improvements and led system redesigns. I learned to see the big picture while managing complex stakeholder needs and technical requirements.
+
+**Microsoft (Business Program Manager Intern)** - Worked on cloud migration solutions and earned my Azure certification. This experience solidified my interest in emerging technologies and their business applications.
+
+Each role built on the last, giving me a unique perspective on how technology, business strategy, and user experience intersect. I've seen how great products are built from both technical and strategic sides!`,
+
+            'education': `I'm currently pursuing a Master of Digital Experience Innovation at University of Waterloo (starting Fall 2025) while completing my Bachelor of Commerce (Honours) in Business Management with a Global Management Studies Co-op at Toronto Metropolitan University.
+
+My academic background combines business strategy with communication design, which perfectly complements my hands-on experience in tech companies. The co-op program has been invaluable - it's given me real-world experience at top companies while still in school.
+
+The upcoming master's program will deepen my expertise in digital innovation, UX strategy, and emerging technologies - all areas I'm passionate about and that directly align with my career goals!`,
+
+            'contact': `I'd love to connect! Here's how you can reach me:
+
+📧 **Email:** sareenagill2002@gmail.com
+📱 **Phone:** 437-771-7979
+💼 **LinkedIn:** linkedin.com/in/sareena-gill-1153601a6
+📍 **Location:** Toronto, ON
+
+I'm always excited to discuss new opportunities, collaborate on interesting projects, or just chat about product management, business analysis, or the latest in tech innovation. Don't hesitate to reach out!`,
+
+            'default': `That's a great question! While I might not have a specific pre-programmed response for that, I can tell you that Sareena is someone who:
+
+• Thrives on solving complex business and technical challenges
+• Brings both analytical thinking and creative problem-solving to every project
+• Values collaboration, innovation, and continuous learning
+• Has a proven track record of delivering measurable results
+
+Is there something specific about her experience, skills, or background you'd like to know more about? I'm here to help!`
+        };
+
+        function getResponse(message) {
+            const msg = message.toLowerCase();
+            
+            if (msg.includes('role') || msg.includes('position') || msg.includes('job') || msg.includes('career') || msg.includes('interested')) {
+                return responses.roles;
+            } else if (msg.includes('project') || msg.includes('work') || msg.includes('experience') || msg.includes('intuit') || msg.includes('cgi') || msg.includes('microsoft')) {
+                return responses.projects;
+            } else if (msg.includes('skill') || msg.includes('technical') || msg.includes('technology') || msg.includes('tools') || msg.includes('azure') || msg.includes('programming')) {
+                return responses.skills;
+            } else if (msg.includes('hire') || msg.includes('why') || msg.includes('choose') || msg.includes('fit') || msg.includes('team') || msg.includes('company')) {
+                return responses.hire;
+            } else if (msg.includes('background') || msg.includes('analyst') || msg.includes('manager') || msg.includes('writer')) {
+                return responses.experience;
+            } else if (msg.includes('education') || msg.includes('school') || msg.includes('university') || msg.includes('degree') || msg.includes('master')) {
+                return responses.education;
+            } else if (msg.includes('contact') || msg.includes('reach') || msg.includes('email') || msg.includes('phone') || msg.includes('connect')) {
+                return responses.contact;
+            } else {
+                return responses.default;
+            }
+        }
+
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = `avatar ${isUser ? 'user-avatar' : 'assistant-avatar'}`;
+            avatar.textContent = isUser ? 'You' : 'SG';
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.innerHTML = content.replace(/\n/g, '<br>');
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(messageContent);
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            // Remove welcome message if it exists
+            const welcomeMessage = document.querySelector('.welcome-message');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'flex';
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage(message, true);
+            input.value = '';
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = getResponse(message);
+                addMessage(response);
+            }, 1500);
+        }
+
+        function askQuestion(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+
+        // Enter key functionality
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Auto-focus input on load
+        window.addEventListener('load', function() {
+            document.getElementById('chatInput').focus();
+        });
+    </script>
+</body>
+</html>
